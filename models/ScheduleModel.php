@@ -82,12 +82,17 @@ class ScheduleModel extends \DataEntry
     	$defaults = array(
     		"user_id" => 0,
     		"account_id" => 0,
-    		"target" => "[]",
+            "target" => "[]",
+    		"timeline_feed" => "{}",
     		"speed" => "1",
+            "daily_pause" => 0,
+            "daily_pause_from" => "00:00:00",
+            "daily_pause_to" => "00:00:00",
     		"is_active" => "0",
     		"schedule_date" => date("Y-m-d H:i:s"),
             "end_date" => date("Y-m-d H:i:s"),
-    		"last_action_date" => date("Y-m-d H:i:s")
+    		"last_action_date" => date("Y-m-d H:i:s"),
+            "data" => "{}"
     	);
 
 
@@ -113,12 +118,17 @@ class ScheduleModel extends \DataEntry
 	    		"id" => null,
 	    		"user_id" => $this->get("user_id"),
 	    		"account_id" => $this->get("account_id"),
-	    		"target" => $this->get("target"),
+                "target" => $this->get("target"),
+	    		"timeline_feed" => $this->get("timeline_feed"),
 	    		"speed" => $this->get("speed"),
+                "daily_pause" => $this->get("daily_pause"),
+                "daily_pause_from" => $this->get("daily_pause_from"),
+                "daily_pause_to" => $this->get("daily_pause_to"),
 	    		"is_active" => $this->get("is_active"),
 	    		"schedule_date" => $this->get("schedule_date"),
                 "end_date" => $this->get("end_date"),
-	    		"last_action_date" => $this->get("last_action_date")
+	    		"last_action_date" => $this->get("last_action_date"),
+                "data" => $this->get("data")
 	    	));
 
     	$this->set("id", $id);
@@ -142,12 +152,17 @@ class ScheduleModel extends \DataEntry
 	    	->update(array(
 	    		"user_id" => $this->get("user_id"),
 	    		"account_id" => $this->get("account_id"),
-	    		"target" => $this->get("target"),
+                "target" => $this->get("target"),
+	    		"timeline_feed" => $this->get("timeline_feed"),
 	    		"speed" => $this->get("speed"),
+                "daily_pause" => $this->get("daily_pause"),
+                "daily_pause_from" => $this->get("daily_pause_from"),
+                "daily_pause_to" => $this->get("daily_pause_to"),
 	    		"is_active" => $this->get("is_active"),
 	    		"schedule_date" => $this->get("schedule_date"),
                 "end_date" => $this->get("end_date"),
-	    		"last_action_date" => $this->get("last_action_date")
+	    		"last_action_date" => $this->get("last_action_date"),
+                "data" => $this->get("data")
 	    	));
 
     	return $this;

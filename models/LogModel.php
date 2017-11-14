@@ -82,7 +82,8 @@ class LogModel extends \DataEntry
     	$defaults = array(
     		"user_id" => 0,
     		"account_id" => 0,
-    		"status" => "unknown",
+            "status" => "unknown",
+    		"liked_media_code" => "",
     		"data" => "{}",
     		"date" => date("Y-m-d H:i:s")
     	);
@@ -111,6 +112,7 @@ class LogModel extends \DataEntry
 	    		"user_id" => $this->get("user_id"),
 	    		"account_id" => $this->get("account_id"),
                 "status" => $this->get("status"),
+                "liked_media_code" => $this->get("liked_media_code"),
 	    		"data" => $this->get("data"),
 	    		"date" => $this->get("date")
 	    	));
@@ -136,7 +138,8 @@ class LogModel extends \DataEntry
 	    	->update(array(
 	    		"user_id" => $this->get("user_id"),
 	    		"account_id" => $this->get("account_id"),
-	    		"status" => $this->get("status"),
+                "status" => $this->get("status"),
+	    		"liked_media_code" => $this->get("liked_media_code"),
 	    		"data" => $this->get("data"),
 	    		"date" => $this->get("date")
 	    	));

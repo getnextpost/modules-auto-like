@@ -19,15 +19,18 @@ AutoLike.ScheduleForm = function()
         icons.people = "mdi mdi-instagram";
     var target = [];
 
+    // Current tags
     $form.find(".tag").each(function() {
         target.push($(this).data("type") + "-" + $(this).data("id"));
     });
 
+    // Search input
     $searchinp.devbridgeAutocomplete({
         serviceUrl: $searchinp.data("url"),
         type: "GET",
         dataType: "jsonp",
         minChars: 2,
+        deferRequestBy: 200,
         appendTo: $form,
         forceFixPosition: true,
         paramName: "q",
@@ -103,11 +106,9 @@ AutoLike.ScheduleForm = function()
     });
 
 
+    // Change search source
     $form.find(":input[name='type']").on("change", function() {
         var type = $form.find(":input[name='type']:checked").val();
-
-        $form.find(".tag").addClass("none");
-        $form.find(".tag[data-type='"+type+"']").removeClass('none');
 
         $searchinp.autocomplete('setOptions', {
             params: {
@@ -122,6 +123,8 @@ AutoLike.ScheduleForm = function()
         }, 200)
     });
 
+
+    // Remove target
     $form.on("click", ".tag .remove", function() {
         var $tag = $(this).parents(".tag");
 
@@ -133,6 +136,20 @@ AutoLike.ScheduleForm = function()
         $tag.remove();
     });
 
+
+    // Daily pause
+    $form.find(":input[name='daily-pause']").on("change", function() {
+        if ($(this).is(":checked")) {
+            $form.find(".js-daily-pause-range").css("opacity", "1");
+            $form.find(".js-daily-pause-range").find(":input").prop("disabled", false);
+        } else {
+            $form.find(".js-daily-pause-range").css("opacity", "0.25");
+            $form.find(".js-daily-pause-range").find(":input").prop("disabled", true);
+        }
+    }).trigger("change");
+
+
+    // Submit form
     $form.on("submit", function() {
         $("body").addClass("onprogress");
 
@@ -156,6 +173,10 @@ AutoLike.ScheduleForm = function()
                 target: JSON.stringify(target),
                 speed: $form.find(":input[name='speed']").val(),
                 is_active: $form.find(":input[name='is_active']").val(),
+                daily_pause: $form.find(":input[name='daily-pause']").is(":checked") ? 1 : 0,
+                daily_pause_from: $form.find(":input[name='daily-pause-from']").val(),
+                daily_pause_to: $form.find(":input[name='daily-pause-to']").val(),
+                timeline_feed: $form.find(":input[name='timeline-feed']").is(":checked") ? 1 : 0
             },
             error: function() {
                 $("body").removeClass("onprogress");

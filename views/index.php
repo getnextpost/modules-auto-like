@@ -15,6 +15,7 @@
 
         <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/plugins.css?v=".VERSION ?>">
         <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/core.css?v=".VERSION ?>">
+        <link rel="stylesheet" type="text/css" href="<?= PLUGINS_URL."/".$idname."/assets/css/core.css?v=20".VERSION ?>">
 
         <title><?= __("Auto Like") ?></title>
     </head>
@@ -22,7 +23,7 @@
     <body>
         <?php 
             $Nav = new stdClass;
-            $Nav->activeMenu = "auto-like";
+            $Nav->activeMenu = $idname;
             require_once(APPPATH.'/views/fragments/navigation.fragment.php');
         ?>
 
@@ -38,7 +39,7 @@
         <script type="text/javascript" src="<?= APPURL."/assets/js/plugins.js?v=".VERSION ?>"></script>
         <?php require_once(APPPATH.'/inc/js-locale.inc.php'); ?>
         <script type="text/javascript" src="<?= APPURL."/assets/js/core.js?v=".VERSION ?>"></script>
-        <script type="text/javascript" src="<?= PLUGINS_URL."/".$idname."/assets/js/core.js?v=".VERSION ?>"></script>
+        <script type="text/javascript" src="<?= PLUGINS_URL."/".$idname."/assets/js/core.js?v=20".VERSION ?>"></script>
         <script type="text/javascript" charset="utf-8">
             $(function(){
                 AutoLike.Index();

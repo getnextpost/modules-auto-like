@@ -1,6 +1,6 @@
 <?php if (!defined('APP_VERSION')) die("Yo, what's up?"); ?>
 
-<div class="skeleton skeleton--full" id="auto-like-all">
+<div class="skeleton skeleton--full">
     <div class="clearfix">
         <aside class="skeleton-aside">
             <?php if ($Accounts->getTotalCount() > 0): ?>
@@ -16,10 +16,30 @@
 
                                 <div class="inner">
                                     <div class="title"><?= $title ?></div>
-                                    <div class="sub"><?= __("Instagram user") ?></div>
+                                    <div class="sub">
+                                        <?= __("Instagram user") ?>
+
+                                        <?php if ($a->get("login_required")): ?>
+                                            <span class="color-danger ml-5">
+                                                <span class="mdi mdi-information"></span>    
+                                                <?= __("Re-login required!") ?>
+                                            </span>
+                                        <?php endif ?>    
+                                    </div>
                                 </div>
 
-                                <a class="full-link js-ajaxload-content" href="<?= APPURL."/e/".$idname."/".$a->get("id") ?>"></a>
+                                <?php 
+                                    $url = APPURL."/e/".$idname."/".$a->get("id");
+                                    switch (\Input::get("ref")) {
+                                        case "log":
+                                            $url .= "/log";
+                                            break;
+                                        
+                                        default:
+                                            break;
+                                    }
+                                ?>
+                                <a class="full-link js-ajaxload-content" href="<?= $url ?>"></a>
                             </div>
                         </div>
                     <?php endforeach ?>

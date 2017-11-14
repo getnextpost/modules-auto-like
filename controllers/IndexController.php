@@ -10,6 +10,11 @@ if (!defined('APP_VERSION'))
  */
 class IndexController extends \Controller
 {
+    /**
+     * idname of the plugin for internal use
+     */
+    const IDNAME = 'auto-like';
+
 
     /**
      * Process
@@ -17,7 +22,7 @@ class IndexController extends \Controller
     public function process()
     {
         $AuthUser = $this->getVariable("AuthUser");
-        $this->setVariable("idname", "auto-like");
+        $this->setVariable("idname", self::IDNAME);
 
         // Auth
         if (!$AuthUser){
@@ -29,7 +34,7 @@ class IndexController extends \Controller
         }
 
         $user_modules = $AuthUser->get("settings.modules");
-        if (!is_array($user_modules) || !in_array($this->getVariable("idname"), $user_modules)) {
+        if (!is_array($user_modules) || !in_array(self::IDNAME, $user_modules)) {
             // Module is not accessible to this user
             header("Location: ".APPURL."/post");
             exit;
@@ -46,6 +51,6 @@ class IndexController extends \Controller
 
         $this->setVariable("Accounts", $Accounts);
 
-        $this->view(PLUGINS_PATH."/".$this->getVariable("idname")."/views/index.php", null);
+        $this->view(PLUGINS_PATH."/".self::IDNAME."/views/index.php", null);
     }
 }
