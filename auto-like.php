@@ -183,14 +183,6 @@ function navigation($Nav, $AuthUser)
 
 
 /**
- * Include Cron Task functions
- */
-require_once __DIR__ . "/cron.php";
-
-
-
-
-/**
  * Get Plugin Settings
  * @return \GeneralDataModel 
  */
@@ -199,3 +191,10 @@ function settings()
     $settings = \Controller::model("GeneralData", "plugin-".IDNAME."-settings");
     return $settings;
 }
+
+
+
+/**
+ * Include Cron Task functions
+ */
+require_once __DIR__ . "/cron.php";
