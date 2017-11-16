@@ -84,7 +84,7 @@ class ScheduleModel extends \DataEntry
     		"account_id" => 0,
             "target" => "[]",
     		"timeline_feed" => "{}",
-    		"speed" => "1",
+    		"speed" => "auto",
             "daily_pause" => 0,
             "daily_pause_from" => "00:00:00",
             "daily_pause_to" => "00:00:00",
