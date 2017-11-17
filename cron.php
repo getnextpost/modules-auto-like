@@ -93,7 +93,6 @@ function addCronTask()
         }
 
         // Check user
-        $User = \Controller::model("User", $sc->get("user_id"));
         if (!$User->isAvailable() || !$User->get("is_active") || $User->isExpired()) {
             // User is not valid
             // Deactivate schedule
