@@ -278,7 +278,7 @@ function _like_from_target($sc, $Instagram)
     $Log->set("data.trigger", $target);
 
 
-    // Find username to follow
+    // Find media to like
     $media_id = null;
     $media_code = null;
     $media_type = null;
