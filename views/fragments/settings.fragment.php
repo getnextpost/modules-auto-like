@@ -119,15 +119,12 @@
                                 <label class="form-label"><?= __("Refresh Interval") ?></label>
                                 <select name="timeline-refresh-interval" class="input">
                                     <?php $s = $Settings->get("data.timeline.refresh_interval") ?>
-                                    <option value="1800" <?= $s == 1800 ? "selected" : "" ?>><?= n__("%s minute", "%s minutes", 30, 30) ?></option>
                                     <?php for ($i=6; $i>=1; $i--): ?>
                                         <option value="<?= $i * 3600 ?>" <?= $i * 3600 == $s ? "selected" : "" ?>>
-                                            <?= n__("%s hour", "%s hours", $i, $i) ?>
-                                            <?php if ($i==6): ?>
-                                                (<?= __("Recommended") ?>)  
-                                            <?php endif; ?>                                                 
+                                            <?= n__("%s hour", "%s hours", $i, $i) ?>                                             
                                         </option>
                                     <?php endfor; ?>
+                                    <option value="1800" <?= $s == 1800 ? "selected" : "" ?>><?= n__("%s minute", "%s minutes", 30, 30) ?></option>
                                 </select>
                             </div>
 
