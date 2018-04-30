@@ -219,7 +219,6 @@ function addCronTask()
             continue;
         }
 
-
         if ($feed_type == "target") {
             namespace\_like_from_target($sc, $Instagram);
         } else if ($feed_type == "timeline") {
@@ -286,10 +285,25 @@ function _like_from_target($sc, $Instagram)
     $user_pk = null;
     $user_username = null;
     $user_full_name = null;
+
+    // Generate a random rank token.
+    $rank_token = \InstagramAPI\Signatures::generateUUID();
     
+    $like_module = "feed_timeline";
+    $like_extra_data = [];
     if ($target->type == "hashtag") {
+        $hashtag = str_replace("#", "", trim($target->id));
+        if (!$hashtag) {
+            return false;
+        }
+
+        $like_module = "feed_contextual_hashtag";
+        $like_extra_data["hashtag"] = $hashtag;
+
         try {
-            $feed = $Instagram->hashtag->getFeed(str_replace("#", "", $target->id));
+            $feed = $Instagram->hashtag->getFeed(
+                $hashtag,
+                $rank_token);
         } catch (\Exception $e) {
             // Couldn't get instagram feed related to the hashtag
 
@@ -300,36 +314,41 @@ function _like_from_target($sc, $Instagram)
             return false;
         }
 
-        if (empty($feed->items[0]->id)) {
+        if (count($feed->getItems()) < 1) {
             // Invalid
-            return false;;
+            return false;
         }
 
-        foreach ($feed->items as $item) {
-            if (!empty($item->id) && !$item->has_liked)  {
+        foreach ($feed->getItems() as $item) {
+            if ($item->getId() && !$item->getHasLiked())  {
                 $_log = new LogModel([
                     "user_id" => $sc->get("user_id"),
                     "account_id" => $sc->get("account_id"),
-                    "liked_media_code" => $item->code,
+                    "liked_media_code" => $item->getCode(),
                     "status" => "success"
                 ]);
 
                 if (!$_log->isAvailable()) {
                     // Found the media to like
-                    $media_id = $item->id;
-                    $media_code = $item->code;
-                    $media_type = $item->media_type;
+                    $media_id = $item->getId();
+                    $media_code = $item->getCode();
+                    $media_type = $item->getMediaType();
                     $media_thumb = namespace\_get_media_thumb_igitem($item);
-                    $user_pk = $item->user->pk;
-                    $user_username = $item->user->username;
-                    $user_full_name = $item->user->full_name;
+                    $user_pk = $item->getUser()->getPk();
+                    $user_username = $item->getUser()->getUsername();
+                    $user_full_name = $item->getUser()->getFullName();
                     break;
                 }
             }
         }
     } else if ($target->type == "location") {
+        $like_module = "feed_contextual_location";
+        $like_extra_data['location_id'] = $target->id;
+
         try {
-            $feed = $Instagram->location->getFeed($target->id);
+            $feed = $Instagram->location->getFeed(
+                $target->id,
+                $rank_token);
         } catch (\Exception $e) {
             // Couldn't get instagram feed related to the hashtag
 
@@ -340,38 +359,42 @@ function _like_from_target($sc, $Instagram)
             return false;
         }
 
-        if (empty($feed->items[0]->id)) {
+        if (count($feed->getItems()) < 1) {
             // Invalid
             return false;;
         }
 
-        foreach ($feed->items as $item) {
-            if (!empty($item->id) && !$item->has_liked)  {
+        foreach ($feed->getItems() as $item) {
+            if ($item->getId() && !$item->getHasLiked())  {
                 $_log = new LogModel([
                     "user_id" => $sc->get("user_id"),
                     "account_id" => $sc->get("account_id"),
-                    "liked_media_code" => $item->code,
+                    "liked_media_code" => $item->getCode(),
                     "status" => "success"
                 ]);
 
                 if (!$_log->isAvailable()) {
                     // Found the media to like
-                    $media_id = $item->id;
-                    $media_code = $item->code;
-                    $media_type = $item->media_type;
+                    $media_id = $item->getId();
+                    $media_code = $item->getCode();
+                    $media_type = $item->getMediaType();
                     $media_thumb = namespace\_get_media_thumb_igitem($item);
-                    $user_pk = $item->user->pk;
-                    $user_username = $item->user->username;
-                    $user_full_name = $item->user->full_name;
+                    $user_pk = $item->getUser()->getPk();
+                    $user_username = $item->getUser()->getUsername();
+                    $user_full_name = $item->getUser()->getFullName();
                     break;
                 }
             }
         }
     } else if ($target->type == "people") {
+        $like_module = "profile";
+        $like_extra_data['username'] = $target->value;
+        $like_extra_data['user_id'] = $target->id;
+
         try {
             $feed = $Instagram->timeline->getUserFeed($target->id);
         } catch (\Exception $e) {
-            // Couldn't get instagram feed related to the hashtag
+            // Couldn't get instagram feed related to the user 
 
             // Log data
             $Log->set("data.error.msg", "Couldn't get the feed")
@@ -380,27 +403,27 @@ function _like_from_target($sc, $Instagram)
             return false;
         }
 
-        $items = $feed->items;
+        $items = $feed->getItems();
         shuffle($items);
 
         foreach ($items as $item) {
-            if (!empty($item->id) && !$item->has_liked)  {
+            if ($item->getId() && !$item->getHasLiked())  {
                 $_log = new LogModel([
                     "user_id" => $sc->get("user_id"),
                     "account_id" => $sc->get("account_id"),
-                    "liked_media_code" => $item->code,
+                    "liked_media_code" => $item->getCode(),
                     "status" => "success"
                 ]);
 
                 if (!$_log->isAvailable()) {
                     // Found the media to like
-                    $media_id = $item->id;
-                    $media_code = $item->code;
-                    $media_type = $item->media_type;
+                    $media_id = $item->getId();
+                    $media_code = $item->getCode();
+                    $media_type = $item->getMediaType();
                     $media_thumb = namespace\_get_media_thumb_igitem($item);
-                    $user_pk = $item->user->pk;
-                    $user_username = $item->user->username;
-                    $user_full_name = $item->user->full_name;
+                    $user_pk = $item->getUser()->getPk();
+                    $user_username = $item->getUser()->getUsername();
+                    $user_full_name = $item->getUser()->getFullName();
                     break;
                 }
             }
@@ -418,7 +441,10 @@ function _like_from_target($sc, $Instagram)
     // New media found
     // Like it!
     try {
-        $resp = $Instagram->media->like($media_id);
+        $resp = $Instagram->media->like(
+            $media_id,
+            $like_module,
+            $like_extra_data);
     } catch (\Exception $e) {
         $Log->set("data.error.msg", "Something went wrong")
             ->set("data.error.details", $e->getMessage())
@@ -427,7 +453,7 @@ function _like_from_target($sc, $Instagram)
     }
 
 
-    if ($resp->status != "ok") {
+    if (!$resp->isOk()) {
         $Log->set("data.error.msg", "Couldn't like the new media")
             ->set("data.error.details", "Something went wrong")
             ->save();
@@ -500,12 +526,12 @@ function _like_from_timeline($sc, $Instagram)
             }
         }
 
-        if (empty($feed->feed_items[0]->id)) {
+        if (count($feed->getFeedItems()) < 1) {
             // Invalid
             $loop = false;
         }
 
-        $items = array_merge($items, $feed->feed_items);
+        $items = array_merge($items, $feed->getFeedItems());
         $round++;
         $max_id = $feed->getNextMaxId();
 
@@ -523,26 +549,31 @@ function _like_from_timeline($sc, $Instagram)
     $items = array_reverse($items);
     $items = array_slice($items, 0, $max);
 
-
     $like_count = 0;
     foreach ($items as $item) {
-        if (!empty($item->id) && !$item->has_liked)  {
+        $item = $item->getMediaOrAd();
+
+        if (!$item) {
+            continue;
+        }
+
+        if ($item->getId() && !$item->getHasLiked())  {
             $_log = new LogModel([
                 "user_id" => $sc->get("user_id"),
                 "account_id" => $sc->get("account_id"),
-                "liked_media_code" => $item->code,
+                "liked_media_code" => $item->getCode(),
                 "status" => "success"
             ]);
 
             if (!$_log->isAvailable()) {
                 // Found the media to like
                 try {
-                    $resp = $Instagram->media->like($item->id);
+                    $resp = $Instagram->media->like($item->getId());
                 } catch (\Exception $e) {
                     continue;
                 }
 
-                if ($resp->status != "ok") {
+                if (!$resp->isOk()) {
                     continue;   
                 }
 
@@ -556,16 +587,16 @@ function _like_from_timeline($sc, $Instagram)
                      ->set("user_id", $sc->get("user_id"))
                      ->set("data.trigger", ["type" => "timeline_feed"])
                      ->set("data.liked", [
-                        "media_id" => $item->id,
-                        "media_code" => $item->code,
-                        "media_type" => $item->media_type,
+                        "media_id" => $item->getId(),
+                        "media_code" => $item->getCode(),
+                        "media_type" => $item->getMediaType(),
                         "media_thumb" => $media_thumb,
                         "user" => [
-                            "pk" => $item->user->pk,
-                            "username" => $item->user->username,
-                            "full_name" => $item->user->full_name
+                            "pk" => $item->getUser()->getPk(),
+                            "username" => $item->getUser()->getUsername(),
+                            "full_name" => $item->getUser()->getFullName()
                         ]])
-                     ->set("liked_media_code", $item->code)
+                     ->set("liked_media_code", $item->getCode())
                      ->save();
 
                 $like_count++;
@@ -576,7 +607,6 @@ function _like_from_timeline($sc, $Instagram)
     if ($like_count > 0) {
         return true;
     }
-
 
     $Log->set("data.error.msg", "Couldn't find any new media to like in the timeline feed")
         ->save();
@@ -594,21 +624,15 @@ function _get_media_thumb_igitem($item)
 {
     $media_thumb = null;
 
-    $media_type = empty($item->media_type) ? null : $item->media_type;
+    $media_type = empty($item->getMediaType()) ? null : $item->getMediaType();
 
     if ($media_type == 1 || $media_type == 2) {
         // Photo (1) OR Video (2)
-        if (isset($item->image_versions2->candidates[0]->url)) {
-            $media_thumb = $item->image_versions2->candidates[0]->url;
-        }
+        $media_thumb = $item->getImageVersions2()->getCandidates()[0]->getUrl();
     } else if ($media_type == 8) {
         // ALbum
-        if (isset($item->carousel_media[0]->image_versions2->candidates[0]->url)) {
-            $media_thumb = $item->carousel_media[0]->image_versions2->candidates[0]->url;
-        }
-    }
-
-    
+        $media_thumb = $item->getCarouselMedia()[0]->getImageVersions2()->getCandidates()[0]->getUrl();
+    }    
 
     return $media_thumb;
 }
